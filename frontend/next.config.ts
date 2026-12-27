@@ -1,9 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // The browser calls /api/..., and Next.js passes it on to the backend.
+  rewrites() {
+    return [
+      { source: "/api/:path*", destination: "http://localhost:4000/:path*" },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

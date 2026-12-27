@@ -1,10 +1,16 @@
+import { execFileSync } from 'node:child_process';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 
+// Starts the API with fresh seed data in the test database.
 export async function startApp(): Promise<INestApplication<App>> {
+  execFileSync(process.execPath, ['db/seed.js'], {
+    env: { ...process.env, POSTGRES_DB: 'hotel_booking_test' },
+  });
+
   const module = await Test.createTestingModule({
     imports: [AppModule],
   }).compile();
