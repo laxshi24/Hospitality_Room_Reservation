@@ -1,10 +1,13 @@
 import { Module, ValidationPipe } from '@nestjs/common';
-import { APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module.js';
+import { DatabaseErrorFilter } from './database/database-error.filter.js';
 import { DatabaseModule } from './database/database.module.js';
+import { GuestsModule } from './guests/guests.module.js';
+import { RoomsModule } from './rooms/rooms.module.js';
 
 @Module({
-  imports: [DatabaseModule, AuthModule],
+  imports: [DatabaseModule, AuthModule, RoomsModule, GuestsModule],
   providers: [
     {
       // Checks every request body and rejects fields we did not ask for.
@@ -15,6 +18,7 @@ import { DatabaseModule } from './database/database.module.js';
         transform: true,
       }),
     },
+    { provide: APP_FILTER, useClass: DatabaseErrorFilter },
   ],
 })
 export class AppModule {}
