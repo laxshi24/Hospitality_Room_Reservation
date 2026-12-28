@@ -4,7 +4,7 @@ import { getToken, saveSession } from "./session";
 // backend's own message, so the screen can show it.
 export async function api<T>(
   path: string,
-  method: "GET" | "POST" | "PUT" = "GET",
+  method: "GET" | "POST" | "PUT" | "DELETE" = "GET",
   body?: object,
 ): Promise<T> {
   const token = getToken();

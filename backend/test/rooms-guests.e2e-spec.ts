@@ -104,7 +104,10 @@ describe('Rooms and guests', () => {
       expect(res.body.message).toBe('This room number already exists');
     });
 
-    it('rejects a wrong room type, a zero rate and an unknown room', async () => {
+    it('rejects a wrong number, room type or rate and an unknown room', async () => {
+      for (const roomNumber of ['', '10 1', '1@1', '10A', 'abc', '123456']) {
+        await manager('post', '/rooms', { ...newRoom, roomNumber }).expect(400);
+      }
       const wrongType = { ...newRoom, roomNumber: '902', roomTypeId: 999 };
       await manager('post', '/rooms', wrongType).expect(400);
       await manager('post', '/rooms', { ...newRoom, nightlyRate: 0 }).expect(
@@ -114,6 +117,41 @@ describe('Rooms and guests', () => {
         ...newRoom,
         roomNumber: '903',
       }).expect(404);
+    });
+  });
+
+  describe('deleting rooms and room types', () => {
+    it('deletes a room and a type that nothing uses', async () => {
+      const type = await manager('post', '/room-types', { name: 'Family' });
+      const room = await manager('post', '/rooms', {
+        roomNumber: '950',
+        roomTypeId: type.body.id,
+        capacity: 4,
+        nightlyRate: 200,
+        isActive: true,
+      }).expect(201);
+
+      // The type is in use until its room is gone.
+      const typeUrl = `/room-types/${type.body.id}`;
+      await manager('delete', typeUrl).expect(409);
+      await reception('delete', `/rooms/${room.body.id}`).expect(403);
+      await manager('delete', `/rooms/${room.body.id}`).expect(200);
+      await reception('delete', typeUrl).expect(403);
+      await manager('delete', typeUrl).expect(200);
+
+      await manager('delete', `/rooms/${room.body.id}`).expect(404);
+      await manager('delete', typeUrl).expect(404);
+    });
+
+    it('keeps a room that has bookings', async () => {
+      const before = await manager('get', '/rooms');
+      const room = before.body.find(
+        (r: { roomNumber: string }) => r.roomNumber === '101',
+      );
+      const res = await manager('delete', `/rooms/${room.id}`).expect(409);
+      expect(res.body.message).toContain('This room has bookings');
+      const after = await manager('get', '/rooms');
+      expect(after.body).toEqual(before.body);
     });
   });
 
@@ -133,9 +171,29 @@ describe('Rooms and guests', () => {
       expect(changed.body.name).toBe('New Name');
     });
 
-    it('rejects an empty name and a bad email', async () => {
-      await reception('post', '/guests', { ...guest, name: '  ' }).expect(400);
-      await reception('post', '/guests', { ...guest, email: 'x' }).expect(400);
+    it('checks the guest name, email and phone', async () => {
+      for (const wrong of [
+        { name: '  ' },
+        { name: 'Asha123' },
+        { email: 'x' },
+        { phone: 'abc' },
+        { phone: '12345' },
+        { phone: '1234567890123456' },
+      ]) {
+        const res = await reception('post', '/guests', { ...guest, ...wrong });
+        expect(res.status, JSON.stringify(wrong)).toBe(400);
+        expect(res.body.message).toHaveLength(1);
+      }
+
+      // Names and phone numbers from different countries are fine.
+      for (const good of [
+        { name: "Anne-Marie O'Neil" },
+        { name: 'மெய்ரு' },
+        { phone: '+94 77 123 4567' },
+        { phone: '(011) 234-5678' },
+      ]) {
+        await reception('post', '/guests', { ...guest, ...good }).expect(201);
+      }
     });
 
     it('lets the manager read guests but not add them', async () => {

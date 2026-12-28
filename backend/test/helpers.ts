@@ -29,7 +29,11 @@ export async function loginAs(
     .send({ username, password: `${username}123` })
     .expect(200);
 
-  return (method: 'get' | 'post' | 'put', path: string, body?: object) =>
+  return (
+    method: 'get' | 'post' | 'put' | 'delete',
+    path: string,
+    body?: object,
+  ) =>
     request(app.getHttpServer())
       [method](path)
       .set('Authorization', `Bearer ${res.body.token}`)

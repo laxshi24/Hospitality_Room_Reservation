@@ -19,3 +19,25 @@ export function checkStayDates(arrival: string, departure: string) {
     throw new BadRequestException('Departure must be after arrival');
   }
 }
+
+// Letters of any language, with spaces, dots, apostrophes and hyphens.
+export const IsPersonName = () =>
+  Matches(/^(?=.{2,100}$)[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u, {
+    message: 'Name must be 2 to 100 letters, without numbers or symbols',
+  });
+
+// 7 to 15 digits. May start with + and contain spaces, hyphens and brackets.
+export const IsPhone = () =>
+  Matches(/^\+?(?=(?:\D*\d){7,15}\D*$)[\d ()-]+$/, {
+    message: 'Phone must have 7 to 15 digits, such as +94 77 123 4567',
+  });
+
+export const IsRoomNumber = () =>
+  Matches(/^[0-9]{1,5}$/, {
+    message: 'Room number must be 1 to 5 digits, without letters',
+  });
+
+export const IsRoomTypeName = () =>
+  Matches(/^(?=.{2,50}$)[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} '&-]*$/u, {
+    message: 'Room type must be 2 to 50 letters or numbers',
+  });

@@ -2,20 +2,29 @@ import type { ComponentProps, ReactNode } from "react";
 import type { Status } from "@/lib/types";
 
 const control =
-  "h-10 w-full rounded-md border border-line bg-white px-3 text-sm outline-none focus-visible:border-pine focus-visible:ring-2 focus-visible:ring-pine/25";
+  "h-10 w-full rounded-md border border-line bg-white px-3 text-sm outline-none aria-invalid:border-red-600 focus-visible:border-pine focus-visible:ring-2 focus-visible:ring-pine/25";
 
 export function Field({
   label,
+  error,
   children,
 }: {
   label: string;
+  error?: string;
   children: ReactNode;
 }) {
   return (
-    <label className="block text-sm font-medium">
-      <span className="mb-1.5 block">{label}</span>
-      {children}
-    </label>
+    <div>
+      <label className="block text-sm font-medium">
+        <span className="mb-1.5 block">{label}</span>
+        {children}
+      </label>
+      {error && (
+        <p role="alert" className="mt-1.5 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 

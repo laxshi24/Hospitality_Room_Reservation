@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Inject,
   NotFoundException,
@@ -14,36 +15,42 @@ import { Type } from 'class-transformer';
 import {
   IsBoolean,
   IsInt,
-  IsNotEmpty,
   IsNumber,
   IsOptional,
-  IsString,
   Max,
-  MaxLength,
   Min,
 } from 'class-validator';
 import pg from 'pg';
 import { Roles } from '../auth/auth.decorators.js';
-import { checkStayDates, IsDateOnly, Trim } from '../common/validation.js';
+import {
+  checkStayDates,
+  IsDateOnly,
+  IsRoomNumber,
+  Trim,
+} from '../common/validation.js';
+import { deleteRow } from '../database/delete-row.js';
+
+const sleeps = { message: 'Sleeps must be a whole number from 1 to 20' };
+const rate = {
+  message: 'Nightly rate must be from 0.01 to 1000000, with at most 2 decimals',
+};
 
 class RoomDto {
   @Trim()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(10)
+  @IsRoomNumber()
   roomNumber: string;
 
-  @IsInt()
+  @IsInt({ message: 'Choose a room type' })
   roomTypeId: number;
 
-  @IsInt()
-  @Min(1)
-  @Max(20)
+  @IsInt(sleeps)
+  @Min(1, sleeps)
+  @Max(20, sleeps)
   capacity: number;
 
-  @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0.01)
-  @Max(1_000_000)
+  @IsNumber({ maxDecimalPlaces: 2 }, rate)
+  @Min(0.01, rate)
+  @Max(1_000_000, rate)
   nightlyRate: number;
 
   @IsBoolean()
@@ -127,6 +134,16 @@ export class RoomsController {
       [...this.values(body), id],
     );
     return this.findOne(id);
+  }
+
+  @Roles('MANAGER')
+  @Delete(':id')
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return deleteRow(this.pool, 'rooms', id, {
+      notFound: 'Room not found',
+      inUse:
+        'This room has bookings, so it cannot be deleted. Make it inactive instead.',
+    });
   }
 
   private values(body: RoomDto) {

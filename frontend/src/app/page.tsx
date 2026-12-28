@@ -6,6 +6,7 @@ import { Button, Field, Input, Message } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
 import { saveSession, useUser } from "@/lib/session";
 import type { User } from "@/lib/types";
+import { checkLogin, hasErrors } from "@/lib/validate";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -14,6 +15,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const errors = submitted ? checkLogin({ username, password }) : {};
 
   useEffect(() => {
     if (user) router.replace("/reservations");
@@ -21,6 +24,8 @@ export default function LoginPage() {
 
   async function logIn(event: React.FormEvent) {
     event.preventDefault();
+    setSubmitted(true);
+    if (hasErrors(checkLogin({ username, password }))) return;
     setBusy(true);
     setError("");
     try {
@@ -40,18 +45,18 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-5">
       <h1 className="mb-6 text-2xl font-semibold">Hotel front desk</h1>
-      <form onSubmit={logIn} className="space-y-4">
-        <Field label="Username">
+      <form noValidate onSubmit={logIn} className="space-y-4">
+        <Field label="Username" error={errors.username}>
           <Input
-            required
+            aria-invalid={!!errors.username}
             autoComplete="username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
           />
         </Field>
-        <Field label="Password">
+        <Field label="Password" error={errors.password}>
           <Input
-            required
+            aria-invalid={!!errors.password}
             type="password"
             autoComplete="current-password"
             value={password}

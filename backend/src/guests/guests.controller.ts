@@ -9,26 +9,22 @@ import {
   Post,
   Put,
 } from '@nestjs/common';
-import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsEmail } from 'class-validator';
 import pg from 'pg';
 import { Roles } from '../auth/auth.decorators.js';
-import { Trim } from '../common/validation.js';
+import { IsPersonName, IsPhone, Trim } from '../common/validation.js';
 
 class GuestDto {
   @Trim()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
+  @IsPersonName()
   name: string;
 
   @Trim()
-  @IsEmail()
+  @IsEmail({}, { message: 'Email must look like name@example.com' })
   email: string;
 
   @Trim()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(30)
+  @IsPhone()
   phone: string;
 }
 

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Inject,
   NotFoundException,
@@ -9,16 +10,14 @@ import {
   Post,
   Put,
 } from '@nestjs/common';
-import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import pg from 'pg';
 import { Roles } from '../auth/auth.decorators.js';
-import { Trim } from '../common/validation.js';
+import { IsRoomTypeName, Trim } from '../common/validation.js';
+import { deleteRow } from '../database/delete-row.js';
 
 class RoomTypeDto {
   @Trim()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(50)
+  @IsRoomTypeName()
   name: string;
 }
 
@@ -56,5 +55,14 @@ export class RoomTypesController {
     );
     if (!rows[0]) throw new NotFoundException('Room type not found');
     return rows[0];
+  }
+
+  @Roles('MANAGER')
+  @Delete(':id')
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return deleteRow(this.pool, 'room_types', id, {
+      notFound: 'Room type not found',
+      inUse: 'Some rooms use this type, so it cannot be deleted.',
+    });
   }
 }

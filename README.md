@@ -164,7 +164,7 @@ Some details were not clearly defined in the assessment requirements. The follow
   - **Booked:** The number of confirmed bookings, including future reservations.
 - Cancelled bookings are excluded from both occupancy calculations.
 - Every new booking is automatically created with a Confirmed status. A draft booking status is not included.
-- Rooms are not permanently deleted because existing bookings may reference them. Instead, rooms can be marked as inactive.
+- A room without bookings can be permanently deleted. A room with bookings, including old or cancelled ones, cannot be deleted because those bookings reference it. It can be marked as inactive instead.
 - The system uses a single currency, as the assessment requirements do not specify a particular currency.
 
 ## Known Limitations

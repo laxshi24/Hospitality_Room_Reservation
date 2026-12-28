@@ -25,6 +25,7 @@ import { RoomsModule } from './rooms/rooms.module.js';
         whitelist: true,
         forbidNonWhitelisted: true,
         transform: true,
+        stopAtFirstError: true, // one message per field
       }),
     },
     { provide: APP_FILTER, useClass: DatabaseErrorFilter },

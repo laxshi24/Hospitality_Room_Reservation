@@ -20,7 +20,7 @@ Every error has the same shape:
 
 | Code | Meaning |
 |---|---|
-| 400 | The input is wrong. `message` can be a list |
+| 400 | The input is wrong. `message` is often a list, with one message for each wrong field |
 | 401 | Not logged in |
 | 403 | The role is not allowed to do this |
 | 404 | The record does not exist |
@@ -72,11 +72,32 @@ Both roles can read. Only the manager can add or change. Body for POST and PUT:
 { "roomNumber": "304", "roomTypeId": 3, "capacity": 4, "nightlyRate": 320, "isActive": true }
 ```
 
-A room number that already exists returns 409.
+`roomNumber` is 1 to 5 digits. `capacity` is 1 to 20. `nightlyRate` is 0.01 to 1000000, with at most two decimals. A room number that already exists returns 409.
+
+### DELETE /rooms/{id}
+
+Manager only. Response 200: `{ "id": 10 }`
+
+A room with bookings, including old or cancelled ones, is not deleted. The response is 409:
+
+```json
+{
+  "message": "This room has bookings, so it cannot be deleted. Make it inactive instead.",
+  "error": "Conflict", "statusCode": 409
+}
+```
 
 ### GET /room-types, POST /room-types, PUT /room-types/{id}
 
 Both roles can read. Only the manager can add or change. Body: `{ "name": "Family" }`
+
+`name` is 2 to 50 letters or numbers. A name that already exists returns 409.
+
+### DELETE /room-types/{id}
+
+Manager only. Response 200: `{ "id": 4 }`
+
+A type that rooms use is not deleted. The response is 409 "Some rooms use this type, so it cannot be deleted."
 
 ## Guests
 
@@ -86,6 +107,15 @@ Both roles can read. Only reception can add or change. Body for POST and PUT:
 
 ```json
 { "name": "Gita Demo", "email": "gita@example.com", "phone": "555-0107" }
+```
+
+`name` is 2 to 100 letters, without numbers. `phone` is 7 to 15 digits, and can contain `+`, spaces, hyphens and brackets. Wrong input returns 400:
+
+```json
+{
+  "message": ["Name must be 2 to 100 letters, without numbers or symbols"],
+  "error": "Bad Request", "statusCode": 400
+}
 ```
 
 ## Reservations

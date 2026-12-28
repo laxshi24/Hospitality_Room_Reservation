@@ -5,6 +5,7 @@ import { Button, Field, Input, Message, Panel, Select, Table } from "@/component
 import { api, errorText } from "@/lib/api";
 import type { AvailableRoom, Guest, ReservationDetail, RoomType } from "@/lib/types";
 import { useData } from "@/lib/use-data";
+import { checkDates, hasErrors } from "@/lib/validate";
 
 interface Search {
   arrival: string;
@@ -29,6 +30,8 @@ export default function BookPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const errors = submitted ? checkDates(form) : {};
 
   async function loadRooms(search: Search) {
     setRoom(undefined);
@@ -46,6 +49,12 @@ export default function BookPage() {
     event.preventDefault();
     setError("");
     setSuccess("");
+    setSubmitted(true);
+    if (hasErrors(checkDates(form))) {
+      setRoom(undefined);
+      setSearched(undefined);
+      return;
+    }
     try {
       await loadRooms(form);
     } catch (e) {
@@ -81,19 +90,22 @@ export default function BookPage() {
       <h1 className="text-2xl font-semibold">New booking</h1>
 
       <Panel title="Dates">
-        <form onSubmit={findRooms} className="grid items-end gap-4 sm:grid-cols-4">
-          <Field label="Arrival">
+        <form
+          noValidate
+          onSubmit={findRooms}
+          className="grid items-start gap-4 sm:grid-cols-4">
+          <Field label="Arrival" error={errors.arrival}>
             <Input
               type="date"
-              required
+              aria-invalid={!!errors.arrival}
               value={form.arrival}
               onChange={(e) => setForm({ ...form, arrival: e.target.value })}
             />
           </Field>
-          <Field label="Departure">
+          <Field label="Departure" error={errors.departure}>
             <Input
               type="date"
-              required
+              aria-invalid={!!errors.departure}
               value={form.departure}
               onChange={(e) => setForm({ ...form, departure: e.target.value })}
             />
@@ -111,7 +123,9 @@ export default function BookPage() {
               ))}
             </Select>
           </Field>
-          <Button type="submit">Find free rooms</Button>
+          <div className="grid sm:pt-[26px]">
+            <Button type="submit">Find free rooms</Button>
+          </div>
         </form>
       </Panel>
 
